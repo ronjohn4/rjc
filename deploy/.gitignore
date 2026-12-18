@@ -1,0 +1,3 @@
+stack.env
+apps/*/deploy.env
+apps/*/runtime.env

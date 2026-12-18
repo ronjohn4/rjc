@@ -1,20 +1,21 @@
-# Use the Python3.7.2 image
-FROM python:3.9-slim
+# Docker build -t ronjohn4/rjc .
 
-# Set the working directory to /flask_app
-WORKDIR /flask_app
+FROM python:3.12-slim
 
-# Copy the current directory contents into the container at /flask_app 
-ADD . /flask_app
+WORKDIR /app
 
-RUN python -m pip install --upgrade pip 
+COPY requirements.txt .
+RUN python -m pip install --upgrade pip && pip install -r requirements.txt && pip install gunicorn
 
-# Install the dependencies
-RUN pip install -r requirements.txt
+COPY . .
 
-EXPOSE 5001/tcp
+# SQLite lives on a volume mounted here (see deploy/apps/rjc/runtime.env.example)
+RUN mkdir -p /data
+
+EXPOSE 5030
 
 ENV APP_NAME="RJC"
 
-# run the command to start uWSGI
-CMD gunicorn --bind 0.0.0.0:5001 wsgi:app
+# TLS and host routing are handled by the droplet's edge nginx. Only that
+# container can reach this port, so trusting its X-Forwarded-* headers is safe.
+CMD ["gunicorn", "--bind", "0.0.0.0:5030", "--workers", "1", "--forwarded-allow-ips", "*", "--access-logfile", "-", "wsgi:app"]

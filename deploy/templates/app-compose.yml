@@ -1,0 +1,23 @@
+# Rendered per app by deploy-app.sh. Variables come from the sibling ".env"
+# (APP_NAME, IMAGE, MEM_LIMIT). Note: NO "ports:" - only nginx is reachable.
+services:
+  app:
+    image: ${IMAGE}
+    container_name: ${APP_NAME}
+    restart: unless-stopped
+    env_file: runtime.env
+    volumes:
+      - data:/data
+    networks: [edge]
+    mem_limit: ${MEM_LIMIT:-256m}
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+volumes:
+  data:
+    name: ${APP_NAME}-data
+
+networks:
+  edge:
+    external: true

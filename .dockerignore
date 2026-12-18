@@ -1,8 +1,9 @@
 __pychache__
 nginx
 venv
+.venv
+.git
 docker-compose.yml
 .vscode
 __pycache__
 .pytest_cache
-
